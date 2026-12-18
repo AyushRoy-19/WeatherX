@@ -1,1 +1,1 @@
-"""WeatherNext Studio FastAPI backend package."""
+"""WeatherX FastAPI backend package."""

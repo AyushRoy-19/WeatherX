@@ -1,4 +1,4 @@
-"""FastAPI entry point for WeatherNext Studio."""
+"""FastAPI entry point for WeatherX."""
 
 from __future__ import annotations
 

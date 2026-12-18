@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: weathernext-studio-api
+    name: weatherx-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .

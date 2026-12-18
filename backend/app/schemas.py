@@ -1,4 +1,4 @@
-"""Pydantic v2 request and response schemas for WeatherNext Studio."""
+"""Pydantic v2 request and response schemas for WeatherX."""
 
 from __future__ import annotations
 

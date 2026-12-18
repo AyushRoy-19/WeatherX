@@ -8,11 +8,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Configuration for the WeatherNext Studio FastAPI server."""
+    """Configuration for the WeatherX FastAPI server."""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    app_name: str = "WeatherNext Studio API"
+    app_name: str = "WeatherX API"
     app_version: str = "0.1.0"
     app_env: str = "development"
     cache_ttl_seconds: int = 900

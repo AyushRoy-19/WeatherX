@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: weathernext-studio-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CACHE_TTL_SECONDS
+        value: "900"
+      - key: CORS_ORIGINS
+        value: http://localhost:3000,https://*.vercel.app

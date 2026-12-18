@@ -1,8 +1,8 @@
-# Architecture — WeatherNext Studio
+# Architecture — WeatherX
 
 ## System Overview
 
-WeatherNext Studio bridges Google DeepMind's open-source atmospheric AI ecosystem (`google-deepmind/weathernext`) with live operational forecasting feeds so anyone can inspect probabilistic AI weather forecasts without provisioning a TPU pod.
+WeatherX bridges Google DeepMind's open-source atmospheric AI ecosystem (`google-deepmind/weathernext`) with live operational forecasting feeds so anyone can inspect probabilistic AI weather forecasts without provisioning a TPU pod.
 
 ### 1. ML Pipeline (`ml/`)
 - **Registry (`ml/config.py`)**: Specifications for `WeatherNext 2` (FGN, 64 members, 0.25°), `WeatherNext 2 Mini` (1.0°, 16 members), `GenCast 0.25°` (spherical diffusion), and `GraphCast 0.25°` (multi-mesh GNN).

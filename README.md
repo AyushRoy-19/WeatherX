@@ -1,11 +1,11 @@
-# WeatherNext Studio — DeepMind AI Weather Forecasting Platform
+# WeatherX — DeepMind AI Weather Forecasting Platform
 
 An end-to-end weather forecasting application powered by **Google DeepMind's WeatherNext / GraphCast / GenCast** ecosystem, featuring live 64-member AI ensemble forecasts, physics-vs-AI model benchmarking (WeatherNext 2 vs. ECMWF AIFS vs. ECMWF IFS vs. NOAA GFS), and a ready-to-run Python + Colab inference pipeline.
 
 ## Architecture
 
 ```
-weathernext-studio/
+weatherx/
 ├── ml/                  # DeepMind WeatherNext / GraphCast Python & Colab inference pipeline
 │   ├── config.py        # Model registry (WeatherNext 2, GenCast, GraphCast) & grid specs
 │   ├── data_loader.py   # ERA5 / GFS NetCDF grid loader & atmospheric variable validator

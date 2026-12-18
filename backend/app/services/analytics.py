@@ -138,10 +138,10 @@ def derive_atmospheric_alerts(steps: list[EnsembleStep]) -> list[AtmosphericAler
         alerts.append(
             AtmosphericAlert(
                 severity="warning",
-                title="High Ensemble Wind Potential",
+                title="Strong Winds Possible",
                 detail=(
-                    f"90th-percentile 10m wind reaches {max_wind_step.wind_speed_p90_kmh} km/h "
-                    "in WeatherNext 2 ensemble trajectories."
+                    f"Gustier AI runs reach {max_wind_step.wind_speed_p90_kmh} km/h "
+                    "during the forecast window."
                 ),
                 valid_time=max_wind_step.time,
             )
@@ -156,10 +156,10 @@ def derive_atmospheric_alerts(steps: list[EnsembleStep]) -> list[AtmosphericAler
         alerts.append(
             AtmosphericAlert(
                 severity="advisory",
-                title="Significant 6h Precipitation Signal",
+                title="Heavy Rain Possible",
                 detail=(
-                    f"Ensemble mean precipitation peaks at {max_precip_step.precipitation_mean_mm} mm "
-                    f"({max_precip_step.precipitation_prob_pct or 0}% member consensus)."
+                    f"Average rainfall peaks around {max_precip_step.precipitation_mean_mm} mm "
+                    f"with {max_precip_step.precipitation_prob_pct or 0}% of AI runs showing rain."
                 ),
                 valid_time=max_precip_step.time,
             )
@@ -174,10 +174,10 @@ def derive_atmospheric_alerts(steps: list[EnsembleStep]) -> list[AtmosphericAler
         alerts.append(
             AtmosphericAlert(
                 severity="info",
-                title="Elevated Regime Uncertainty",
+                title="Long-Range Uncertainty",
                 detail=(
-                    f"Ensemble temperature spread widens to ±{max_spread_step.temperature_spread_c}°C, "
-                    "indicating diverging synoptic trajectories."
+                    f"Temperature predictions spread by ±{max_spread_step.temperature_spread_c}°C "
+                    "later in the forecast, so timing may shift."
                 ),
                 valid_time=max_spread_step.time,
             )
@@ -187,8 +187,8 @@ def derive_atmospheric_alerts(steps: list[EnsembleStep]) -> list[AtmosphericAler
         alerts.append(
             AtmosphericAlert(
                 severity="info",
-                title="High Model Confidence",
-                detail="WeatherNext 2 ensemble spread remains tight with no extreme surface triggers.",
+                title="Steady & Predictable Conditions",
+                detail="DeepMind's 64 AI simulations closely agree with no extreme weather signals.",
                 valid_time=steps[0].time,
             )
         )

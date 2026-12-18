@@ -37,8 +37,8 @@ def test_ensemble_quantiles_and_alerts() -> None:
     assert forecast.steps[1].temperature_mean_c == 9.0
     assert forecast.steps[1].precipitation_prob_pct == 100.0
     titles = {a.title for a in forecast.alerts}
-    assert "High Ensemble Wind Potential" in titles
-    assert "Significant 6h Precipitation Signal" in titles
+    assert "Strong Winds Possible" in titles
+    assert "Heavy Rain Possible" in titles
 
 
 def test_model_comparison_divergence_metrics() -> None:

@@ -30,8 +30,12 @@ data/outputs/
 
 # Environment & Secrets
 .env
+*.env
 .env.local
 .env.*.local
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # OS & Editors
 .DS_Store

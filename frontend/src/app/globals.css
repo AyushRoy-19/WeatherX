@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-canvas: #03060b;
+  --bg-surface: #080d16;
+  --bg-surface-elevated: #0c1421;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-holo: rgba(56, 189, 248, 0.22);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent-ai: #38bdf8;
+  --accent-ifs: #f59e0b;
+  --accent-gfs: #10b981;
+  --accent-aifs: #fb7185;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.05) 0%, transparent 38%),
+    radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+  color: var(--text-primary);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-card {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 18, 30, 0.86) 0%,
+    rgba(6, 10, 18, 0.94) 100%
+  );
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(125, 211, 252, 0.09),
+    0 16px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+.holo-panel {
+  position: relative;
+  background: linear-gradient(
+    165deg,
+    rgba(12, 22, 36, 0.84) 0%,
+    rgba(5, 9, 16, 0.94) 100%
+  );
+  border: 1px solid var(--border-holo);
+  border-radius: 14px;
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(125, 211, 252, 0.24),
+    inset 0 -1px 0 0 rgba(56, 189, 248, 0.06),
+    0 20px 48px -26px rgba(14, 165, 233, 0.24);
+}
+
+.holo-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px 18% auto 18%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(125, 211, 252, 0.72),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.holo-viewport {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(14, 165, 233, 0.14) 0%, rgba(4, 8, 15, 0.96) 72%);
+}
+
+.holo-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.025) 0px,
+    rgba(56, 189, 248, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+}

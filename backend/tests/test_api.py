@@ -61,6 +61,8 @@ def test_health_and_models_endpoints() -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
+    assert health.headers.get("x-content-type-options") == "nosniff"
+    assert health.headers.get("x-frame-options") == "DENY"
 
     models = client.get("/api/v1/models")
     assert models.status_code == 200

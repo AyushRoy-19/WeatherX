@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     cache_ttl_seconds: int = 900
     http_timeout_seconds: float = 20.0
-    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,https://*.vercel.app"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     open_meteo_ensemble_url: str = "https://ensemble-api.open-meteo.com/v1/ensemble"
     open_meteo_forecast_url: str = "https://api.open-meteo.com/v1/forecast"

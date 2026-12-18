@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query
 import httpx
+
+logger = logging.getLogger(__name__)
 
 from app.config import get_settings
 from app.schemas import (
@@ -74,7 +77,11 @@ async def geocode_city(
     try:
         raw = await client.geocode(q, count=count)
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"Geocoding upstream error: {exc}") from exc
+        logger.warning("Geocoding upstream request failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="Location search service is temporarily unavailable.",
+        ) from exc
 
     results = [
         LocationMatch(
@@ -106,7 +113,11 @@ async def get_weathernext_forecast(
     try:
         raw = await client.fetch_weathernext_ensemble(lat, lon, forecast_days=days)
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"WeatherNext upstream error: {exc}") from exc
+        logger.warning("WeatherNext upstream request failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="WeatherNext forecast service is temporarily unavailable.",
+        ) from exc
 
     forecast = build_ensemble_forecast(raw, cached=False)
     _forecast_cache.set(cache_key, forecast)
@@ -129,7 +140,11 @@ async def compare_ai_and_physics_models(
     try:
         nwp_raw = await client.fetch_nwp_models(lat, lon, forecast_days=days)
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"NWP upstream error: {exc}") from exc
+        logger.warning("NWP comparison upstream request failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="Model comparison service is temporarily unavailable.",
+        ) from exc
 
     comparison = build_model_comparison(forecast, nwp_raw, days=days, cached=False)
     _compare_cache.set(cache_key, comparison)

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WeatherNext Studio — DeepMind AI Weather Forecasting",
+  title: "WeatherX — DeepMind AI Weather Forecasting",
   description:
     "Explore 64-member DeepMind WeatherNext 2 ensemble forecasts, AI-vs-physics NWP comparisons, and GraphCast inference pipelines.",
 };

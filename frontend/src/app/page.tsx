@@ -77,7 +77,7 @@ export default function HomePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-semibold tracking-tight text-slate-100">
-                  WeatherNext Studio
+                  WeatherX
                 </h1>
                 <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-300">
                   DeepMind AI

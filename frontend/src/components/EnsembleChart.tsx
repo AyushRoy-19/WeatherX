@@ -11,8 +11,8 @@ interface EnsembleChartProps {
 }
 
 const WIDTH = 920;
-const HEIGHT = 320;
-const PAD = { top: 24, right: 24, bottom: 42, left: 50 };
+const HEIGHT = 310;
+const PAD = { top: 22, right: 20, bottom: 40, left: 46 };
 
 export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -72,62 +72,55 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
       .map((s, idx) => ({ idx, label: formatDayLabel(s.time), x: xAt(idx) }))
       .filter((_, idx) => idx % xTickStep === 0);
 
-    return { valid, minVal, maxVal, innerH, xAt, yAt, meanPath, bandPath, yTicks, xTicks };
+    return { valid, innerH, xAt, yAt, meanPath, bandPath, yTicks, xTicks };
   }, [steps, unit]);
 
   if (!chart) {
     return (
-      <div className="panel-card flex h-72 items-center justify-center text-sm text-slate-400">
-        No ensemble timesteps available for this location.
+      <div className="py-12 text-center text-sm text-slate-400">
+        No forecast timeline available for this location.
       </div>
     );
   }
 
-  const activeIdx = hoverIdx ?? chart.valid.length - 1;
+  const activeIdx = hoverIdx ?? 0;
   const activeStep = chart.valid[activeIdx];
   const activeX = chart.xAt(activeIdx);
   const activeY = chart.yAt(toTempValue(activeStep.temperature_mean_c, unit) ?? 0);
 
   return (
-    <div className="holo-panel p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-base font-semibold text-slate-100">
-            WeatherNext 2 Ensemble Trajectory ({memberCount} Members)
+            Temperature &amp; Rain Timeline
           </h2>
-          <p className="text-xs text-slate-400">
-            Solid cyan curve shows ensemble mean; shaded envelope spans P10–P90 probabilistic spread.
+          <p className="mt-0.5 text-xs text-slate-400">
+            Bright line: most likely temperature. Shaded band: range across {memberCount} AI simulations. Bars: rain chance.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums text-slate-300">
-          <span>{formatShortStep(activeStep.time)}</span>
+        <div className="flex flex-wrap items-center gap-4 border-l border-[#1E293B] pl-4 font-mono text-xs tabular-nums">
+          <span className="text-slate-300">{formatShortStep(activeStep.time)}</span>
           <span className="text-sky-300">
-            Mean {formatTemp(activeStep.temperature_mean_c, unit)}
+            Temp {formatTemp(activeStep.temperature_mean_c, unit)}
           </span>
           <span className="text-slate-400">
-            P10–P90 {formatTemp(activeStep.temperature_p10_c, unit)}–
+            Range {formatTemp(activeStep.temperature_p10_c, unit)}–
             {formatTemp(activeStep.temperature_p90_c, unit)}
           </span>
-          <span className="text-cyan-300">
+          <span className="text-emerald-300">
             Rain {activeStep.precipitation_prob_pct ?? 0}%
           </span>
         </div>
       </div>
 
-      <div className="mt-4 w-full overflow-x-auto">
+      <div className="w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="h-auto w-full min-w-[600px] select-none"
           onMouseLeave={() => setHoverIdx(null)}
         >
-          <defs>
-            <linearGradient id="wn2Band" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.06" />
-            </linearGradient>
-          </defs>
-
           {chart.yTicks.map((tick) => (
             <g key={tick.val}>
               <line
@@ -135,21 +128,20 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
                 x2={WIDTH - PAD.right}
                 y1={tick.y}
                 y2={tick.y}
-                stroke="#1C2A3E"
-                strokeDasharray="3 4"
+                stroke="#18202C"
               />
               <text
-                x={PAD.left - 8}
+                x={PAD.left - 10}
                 y={tick.y + 4}
                 textAnchor="end"
-                className="fill-slate-400 font-mono text-[11px]"
+                className="fill-slate-500 font-mono text-[11px]"
               >
                 {tick.val.toFixed(0)}°
               </text>
             </g>
           ))}
 
-          {/* Precipitation probability bars along baseline */}
+          {/* Flat rain likelihood bars */}
           {chart.valid.map((s, idx) => {
             const prob = s.precipitation_prob_pct ?? 0;
             const barH = (prob / 100) * 44;
@@ -161,19 +153,20 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
                 y={HEIGHT - PAD.bottom - barH}
                 width={barW}
                 height={barH}
-                rx={1.5}
-                fill="#0EA5E9"
-                fillOpacity={0.22}
+                fill="#10B981"
+                fillOpacity={0.28}
               />
             );
           })}
 
-          <path d={chart.bandPath} fill="url(#wn2Band)" />
+          {/* Flat translucent confidence band (no gradients) */}
+          <path d={chart.bandPath} fill="#38BDF8" fillOpacity={0.14} />
+
           <path
             d={chart.meanPath}
             fill="none"
             stroke="#38BDF8"
-            strokeWidth={2.5}
+            strokeWidth={2.2}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -184,7 +177,7 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
               x={tick.x}
               y={HEIGHT - 14}
               textAnchor="middle"
-              className="fill-slate-400 font-mono text-[11px]"
+              className="fill-slate-500 font-mono text-[11px]"
             >
               {tick.label}
             </text>
@@ -196,11 +189,10 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
             y1={PAD.top}
             y2={HEIGHT - PAD.bottom}
             stroke="#475569"
-            strokeDasharray="4 3"
+            strokeDasharray="3 3"
           />
-          <circle cx={activeX} cy={activeY} r={4.5} fill="#38BDF8" stroke="#060A10" strokeWidth={2} />
+          <circle cx={activeX} cy={activeY} r={4} fill="#38BDF8" stroke="#05070B" strokeWidth={2} />
 
-          {/* Invisible interactive scrub columns */}
           {chart.valid.map((s, idx) => {
             const colW = (WIDTH - PAD.left - PAD.right) / chart.valid.length;
             return (
@@ -217,6 +209,6 @@ export function EnsembleChart({ steps, memberCount, unit }: EnsembleChartProps) 
           })}
         </svg>
       </div>
-    </div>
+    </section>
   );
 }

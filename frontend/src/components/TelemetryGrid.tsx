@@ -1,6 +1,5 @@
 "use client";
 
-import { CloudRain, Compass, Gauge, Thermometer, Wind } from "lucide-react";
 import { formatTemp } from "@/lib/api";
 import type { WeatherNextForecastResponse } from "@/lib/types";
 
@@ -9,81 +8,85 @@ interface TelemetryGridProps {
   unit: "C" | "F";
 }
 
-export function TelemetryGrid({ forecast, unit }: TelemetryGridProps) {
-  const { summary, member_count } = forecast;
+function getConfidenceLabel(spreadC: number | null | undefined): {
+  label: string;
+  note: string;
+  tone: string;
+} {
+  if (spreadC === null || spreadC === undefined) {
+    return { label: "—", note: "Waiting for forecast runs", tone: "text-slate-300" };
+  }
+  if (spreadC < 1.3) {
+    return {
+      label: "High",
+      note: `64 AI runs agree within ±${spreadC.toFixed(1)}°C`,
+      tone: "text-emerald-400",
+    };
+  }
+  if (spreadC < 2.6) {
+    return {
+      label: "Moderate",
+      note: `Typical spread of ±${spreadC.toFixed(1)}°C`,
+      tone: "text-sky-300",
+    };
+  }
+  return {
+    label: "Uncertain",
+    note: `Runs diverge by ±${spreadC.toFixed(1)}°C`,
+    tone: "text-amber-300",
+  };
+}
 
-  const cards = [
+export function TelemetryGrid({ forecast, unit }: TelemetryGridProps) {
+  const { summary } = forecast;
+  const confidence = getConfidenceLabel(summary.avg_spread_c);
+
+  const metrics = [
     {
-      label: "Ensemble Mean T2m",
+      label: "Expected Now",
       value: formatTemp(summary.current_temp_c, unit),
-      sub: `Range ${formatTemp(summary.min_temp_c, unit)} to ${formatTemp(summary.max_temp_c, unit)}`,
-      icon: Thermometer,
-      accent: "text-sky-400",
+      note: `Range: ${formatTemp(summary.min_temp_c, unit)} to ${formatTemp(summary.max_temp_c, unit)}`,
+      tone: "text-slate-100",
     },
     {
-      label: "10m Surface Wind",
-      value:
-        summary.current_wind_kmh !== null && summary.current_wind_kmh !== undefined
-          ? `${summary.current_wind_kmh.toFixed(1)} km/h`
-          : "—",
-      sub: `6-hourly AI trajectory (${member_count} members)`,
-      icon: Wind,
-      accent: "text-emerald-400",
-    },
-    {
-      label: "Mean Sea-Level Pressure",
-      value:
-        summary.current_pressure_hpa !== null && summary.current_pressure_hpa !== undefined
-          ? `${summary.current_pressure_hpa.toFixed(1)} hPa`
-          : "—",
-      sub: "Synoptic surface pressure mean",
-      icon: Gauge,
-      accent: "text-amber-400",
-    },
-    {
-      label: "10-Day Precip Total",
+      label: "Rain Outlook",
       value:
         summary.total_precip_mm !== null && summary.total_precip_mm !== undefined
           ? `${summary.total_precip_mm.toFixed(1)} mm`
           : "—",
-      sub: "Ensemble mean accumulated rainfall",
-      icon: CloudRain,
-      accent: "text-cyan-300",
+      note: "Expected total rainfall",
+      tone: "text-sky-300",
     },
     {
-      label: "Ensemble Spread (σ)",
+      label: "Surface Wind",
       value:
-        summary.avg_spread_c !== null && summary.avg_spread_c !== undefined
-          ? `±${summary.avg_spread_c.toFixed(2)} °C`
+        summary.current_wind_kmh !== null && summary.current_wind_kmh !== undefined
+          ? `${summary.current_wind_kmh.toFixed(0)} km/h`
           : "—",
-      sub: "Lower σ = higher forecast certainty",
-      icon: Compass,
-      accent: "text-rose-400",
+      note: "Estimated wind speed",
+      tone: "text-slate-100",
+    },
+    {
+      label: "AI Confidence",
+      value: confidence.label,
+      note: confidence.note,
+      tone: confidence.tone,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <div
-            key={card.label}
-            className="holo-panel p-4 transition-transform duration-150 hover:-translate-y-0.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                {card.label}
-              </span>
-              <Icon className={`h-4 w-4 ${card.accent}`} />
-            </div>
-            <div className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-100">
-              {card.value}
-            </div>
-            <p className="mt-1 text-xs text-slate-400">{card.sub}</p>
+    <div className="grid grid-cols-2 divide-y divide-[#18202C] border-y border-[#18202C] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      {metrics.map((item) => (
+        <div key={item.label} className="px-4 py-4 first:pl-0 last:pr-0">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
+            {item.label}
           </div>
-        );
-      })}
+          <div className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums ${item.tone}`}>
+            {item.value}
+          </div>
+          <p className="mt-1 text-xs text-slate-400">{item.note}</p>
+        </div>
+      ))}
     </div>
   );
 }

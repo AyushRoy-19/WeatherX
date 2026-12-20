@@ -67,7 +67,7 @@ python -m ml.inference --model weathernext_2_mini --dry-run
 .
 .
 ## License & Usage
-Copyright © 2026 [Your Name]. All rights reserved.
+Copyright © 2026 Ayush Roy. All rights reserved.
 
 You are welcome to take inspiration from the concepts and ideas in this project, but copying, modifying, or redistributing the source code is not permitted without explicit permission.
 

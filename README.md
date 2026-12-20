@@ -63,3 +63,11 @@ python -m ml.inference --model weathernext_2_mini --dry-run
 
 - **Models:** [Google DeepMind WeatherNext](https://github.com/google-deepmind/weathernext) (GraphCast, GenCast, WeatherNext 2)
 - **Live Forecast Feeds:** [Open-Meteo Ensemble & Forecast APIs](https://open-meteo.com/) (non-commercial free tier)
+.
+.
+.
+## License & Usage
+Copyright © 2026 [Your Name]. All rights reserved.
+
+You are welcome to take inspiration from the concepts and ideas in this project, but copying, modifying, or redistributing the source code is not permitted without explicit permission.
+

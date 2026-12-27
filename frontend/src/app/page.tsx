@@ -100,13 +100,32 @@ export default function HomePage() {
 
       <header className="border-b border-[#18202C]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-lg font-semibold tracking-tight text-slate-100">
-              WeatherX
-            </h1>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-sky-400">
-              DeepMind Weather AI
-            </span>
+          <div className="flex items-center gap-3">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <circle cx="16" cy="16" r="12" stroke="#38BDF8" strokeOpacity="0.35" strokeWidth="1.5" />
+              <path
+                d="M9.5 9.5L22.5 22.5M22.5 9.5L9.5 22.5"
+                stroke="#38BDF8"
+                strokeWidth="2.2"
+                strokeLinecap="square"
+              />
+              <circle cx="24" cy="8" r="2.2" fill="#F59E0B" />
+            </svg>
+            <div className="flex items-baseline gap-3">
+              <h1 className="text-lg font-semibold tracking-tight text-slate-100">
+                WeatherX
+              </h1>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-sky-400">
+                DeepMind Weather AI
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">

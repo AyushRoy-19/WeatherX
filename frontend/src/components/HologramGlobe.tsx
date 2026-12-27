@@ -164,9 +164,8 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let rafId = 0;
-    let currentYaw = (-location.longitude * Math.PI) / 180;
+    let currentYaw = (location.longitude * Math.PI) / 180;
     let currentPitch = (location.latitude * Math.PI) / 180 * 0.6;
     let t = 0;
 
@@ -188,20 +187,18 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
       const cy = h * 0.44;
       const radius = Math.min(w, h) * 0.31;
 
-      if (!reduceMotion) {
-        t += 0.016;
-        if (!dragRef.current.active) {
-          dragRef.current.yawOffset += dragRef.current.vx + 0.0024;
-          dragRef.current.pitchOffset = Math.max(
-            -0.9,
-            Math.min(0.9, dragRef.current.pitchOffset + dragRef.current.vy),
-          );
-          dragRef.current.vx *= 0.92;
-          dragRef.current.vy *= 0.92;
-        }
+      t += 0.016;
+      if (!dragRef.current.active) {
+        dragRef.current.yawOffset += dragRef.current.vx - 0.0024;
+        dragRef.current.pitchOffset = Math.max(
+          -0.9,
+          Math.min(0.9, dragRef.current.pitchOffset + dragRef.current.vy),
+        );
+        dragRef.current.vx *= 0.92;
+        dragRef.current.vy *= 0.92;
       }
 
-      const targetYaw = (-location.longitude * Math.PI) / 180 + dragRef.current.yawOffset;
+      const targetYaw = (location.longitude * Math.PI) / 180 + dragRef.current.yawOffset;
       const targetPitch = Math.max(
         -1.05,
         Math.min(1.05, (location.latitude * Math.PI) / 180 * 0.6 + dragRef.current.pitchOffset),
@@ -341,17 +338,15 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
       }
 
       // 5. Atmospheric Scan Sweep across the sphere
-      if (!reduceMotion) {
-        const scanNorm = Math.sin(t * 1.1); // -1 to 1
-        const scanY = cy + scanNorm * radius * 0.86;
-        const halfChord = Math.sqrt(Math.max(0, radius * radius - (scanY - cy) ** 2));
-        ctx.strokeStyle = "rgba(125, 211, 252, 0.42)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx - halfChord, scanY);
-        ctx.lineTo(cx + halfChord, scanY);
-        ctx.stroke();
-      }
+      const scanNorm = Math.sin(t * 1.1); // -1 to 1
+      const scanY = cy + scanNorm * radius * 0.86;
+      const halfChord = Math.sqrt(Math.max(0, radius * radius - (scanY - cy) ** 2));
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.42)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfChord, scanY);
+      ctx.lineTo(cx + halfChord, scanY);
+      ctx.stroke();
 
       // 6. Outer Atmospheric Shell Rim
       ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
@@ -382,8 +377,8 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
         const ey = cy - elevated.y * radius;
 
         // Expanding target ring on surface
-        const pulse = reduceMotion ? 9 : 5 + ((t * 14) % 16);
-        const alpha = reduceMotion ? 0.65 : Math.max(0, 1 - (pulse - 5) / 16);
+        const pulse = 5 + ((t * 14) % 16);
+        const alpha = Math.max(0, 1 - (pulse - 5) / 16);
         ctx.strokeStyle = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
         ctx.lineWidth = 1.3;
         ctx.beginPath();
@@ -420,9 +415,7 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
       }
 
       ctx.restore();
-      if (!reduceMotion) {
-        rafId = requestAnimationFrame(render);
-      }
+      rafId = requestAnimationFrame(render);
     };
 
     render();
@@ -444,6 +437,7 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
         aria-label={`Interactive 3D holographic globe focused on ${location.name}`}
         className="h-[340px] w-full cursor-grab touch-none active:cursor-grabbing sm:h-[380px]"
         onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
           dragRef.current.active = true;
           dragRef.current.lastX = e.clientX;
           dragRef.current.lastY = e.clientY;
@@ -456,18 +450,21 @@ export function HologramGlobe({ location, tempLabel }: HologramGlobeProps) {
           const dy = e.clientY - dragRef.current.lastY;
           dragRef.current.lastX = e.clientX;
           dragRef.current.lastY = e.clientY;
-          dragRef.current.vx = dx * 0.006;
+          dragRef.current.vx = -dx * 0.006;
           dragRef.current.vy = dy * 0.004;
-          dragRef.current.yawOffset += dx * 0.008;
+          dragRef.current.yawOffset -= dx * 0.008;
           dragRef.current.pitchOffset = Math.max(
             -0.9,
             Math.min(0.9, dragRef.current.pitchOffset + dy * 0.006),
           );
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
           dragRef.current.active = false;
         }}
-        onPointerLeave={() => {
+        onPointerCancel={() => {
           dragRef.current.active = false;
         }}
       />
